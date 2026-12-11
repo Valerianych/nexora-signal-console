@@ -108,6 +108,7 @@ try{
   await page.locator('#run').click();await page.waitForFunction(()=>window.nexoraWorkshop.getState().running,{},{timeout:120000});
   await page.waitForFunction(()=>parseFloat(document.querySelector('#sim-time').textContent)>3,{},{timeout:45000});
   await page.locator('#check').click();assert.equal((await progress()).game.caseOne.transferDone,false,'moving only the wire does not pass');
+  assert.match(await page.locator('#feedback').innerText(),/ни разу не переключился.*D12.*в программе/,'wrong pin should get actionable feedback after three simulated seconds');
   await page.locator('#stop').click();
   const editor=page.locator('#code-editor .cm-content');await editor.focus();await page.keyboard.press('ControlOrMeta+a');await page.keyboard.insertText(firstSketch.replace('ledPin = 13','ledPin = 12'));
   await page.reload();await page.locator('body.workbench-open #code-editor .cm-content').waitFor();

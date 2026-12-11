@@ -9,7 +9,7 @@ import {capstoneScaffold} from './career-cases.js';
 import {createProgramBuilder} from './program-builder.js';
 import {matchesAlarmPattern,alarmTimingHint} from './alarm-timing.js';
 import {componentNames,pinLabel,displayPin,pinDescription,connectionMarkup,ledConnections} from './circuit-labels.js';
-import {readProgress, writeProgress, restoreWorkshop, clearWorkshop} from './progress.js';
+import {readProgress, writeProgress, restoreWorkshop, clearWorkshop, DEMO_MODE} from './progress.js';
 import {analyzeSiren} from './case-two.js';
 import {restoreEditableFirstSketch} from './case-one.js';
 import {arduinoWords,serialWords,analyzeSketch,compilerDiagnostics,sketchSymbols} from './arduino-language.js';
@@ -357,6 +357,13 @@ function renderLesson(){
  else if(free){$('lesson-content').innerHTML='<h3>Мастерская открыта</h3><p>Можно менять программу целиком. Доступны выводы <code>D13</code>, <code>D12</code>, <code>D2</code>, <code>5V</code> и <code>GND</code>.</p><p>Попробуй перенести светодиод на D12 и исправить программу. Или создай функцию, которая мигает три раза.</p><p class="tip">Поддерживаемые компоненты: один светодиод, резистор 220 Ом и кнопка. Функции объявляй перед местом вызова.</p>';}
  else if(missions[mission]?.independent){$('lesson-content').innerHTML='<span class="step-counter">САМОСТОЯТЕЛЬНАЯ СБОРКА</span><h3>Собери алгоритм из готовых команд</h3><p>В режиме «Собрать блоками» не нужно печатать код. Добавь команды в схему и расставь их по порядку: вспышка, подготовка платы, чтение входов, условие и цикл.</p><p>Реши, что вызывает тревогу: перегрев <b>ИЛИ</b> нажатие кнопки. После каждой вспышки функция ждёт 150 мс, а после цикла нужна дополнительная пауза <b>1000 мс</b>. Между сериями получится 1150 мс.</p><p class="tip">Провода подключаешь сама. После сборки нажми «Запустить», затем «Проверить миссию». Вкладка C++ доступна, если хочешь писать самостоятельно.</p>';}
  else {m.steps.forEach((s,i)=>{const b=make('button',{className:'step'+(i<=step?' active':''),title:`Шаг ${i+1}: ${s[0]}`});b.setAttribute('aria-label',b.title);b.onclick=()=>{step=i;renderLesson();};$('steps').append(b);});const [title,body,tip]=m.steps[step];$('lesson-content').innerHTML=`<span class="step-counter">ШАГ ${step+1} ИЗ ${m.steps.length}</span><h3>${title}</h3><p>${body}</p><p class="tip">${tip}</p>`;}
+ if(DEMO_MODE&&transferring){
+   $('lesson-content').innerHTML='<span class="step-counter">БЫСТРЫЙ ОПЫТ / ДЕЛО 001</span><h3>Почему маяк не мигает?</h3><ol class="demo-steps"><li>Нажми «Запустить». Посмотри на внешний светодиод на схеме.</li><li>Сравни контакт на схеме с числом после ledPin в программе. Исправь несоответствие.</li><li>Запусти ещё раз, дождись нескольких вспышек и нажми «Проверить сигнал».</li></ol><details class="learning-hint" data-case-id="001"><summary>Подсказка</summary><p>Провод подключён к D12, а программа посылает сигнал на D13. Измени значение ledPin, не меняя паузы.</p></details>';
+   document.querySelector('.lesson h1').textContent='Верни сигнал.';
+   document.querySelector('.lesson .intro').textContent='Схема уже собрана. Меняй код и сразу проверяй, что происходит с устройством.';
+   document.querySelector('.workspace-head h2').textContent='Маяк на Arduino';
+   $('check').textContent='Проверить сигнал';
+ }
  $('prev').disabled=step===0||free||observing||transferring;$('next').disabled=free;$('next').textContent=transferring?'Проверить перенос':observing?'Записать наблюдение':step===m.steps.length-1?'Проверить результат':'Дальше →';menu.value=String(mission);
  scaffoldButton.hidden=!(missions[mission]?.independent && workbenchMode!=='observe');
  const intro=document.querySelector('.code-intro');intro.textContent=observing?'Исходная программа · только чтение. Сначала измерь сигнал, затем вернись к расследованию.':missions[mission]?.independent?'Выбери готовые команды и собери алгоритм блоками. Можно также перейти в C++.':'Редактор Arduino C++: подсветка синтаксиса, подсказки при вводе и указание ошибок.';
@@ -427,11 +434,15 @@ async function checkMission(){
  if(!running||!sim){feedback('Сначала запусти программу и дай устройству поработать.');return;}
  if(mission<2){
    if(workbenchMode==='transfer'&&circuit.led.source!=='uno:12'){feedback('Маяк пока использует другой вывод. Для этой проверки внешний LED должен получать сигнал от D12.','error');return;}
-   const changes=sim.transitions;if(changes.length<5){feedback('Пока недостаточно переключений. Подожди несколько миганий и проверь снова.');return;}
+   const changes=sim.transitions;
+   if(changes.length===0&&workbenchMode==='transfer'&&sim.cpu.cycles>=3*16000000){
+     feedback('За 3 секунды внешний светодиод ни разу не переключился. Он подключён к D12: проверь, совпадает ли этот контакт с номером вывода в программе.','error');return;
+   }
+   if(changes.length<5){feedback('Пока недостаточно переключений. Подожди несколько миганий и проверь снова.');return;}
    const intervals=changes.slice(-5).slice(1).map((x,i)=>x.time-changes.slice(-5)[i].time),target=mission===0?.5:.25;
    if(!intervals.every(t=>Math.abs(t-target)<.025)){feedback(`Светодиод переключается, но ритм отличается от задания. Каждое состояние должно длиться ${target*1000} мс. Проверь delay().`,'error');return;}
    if(mission===1&&(!/\bint\s+pauseMs\s*=/.test(currentCode())||(currentCode().match(/delay\s*\(\s*pauseMs\s*\)/g)||[]).length<2)){feedback('Ритм правильный. В этой миссии также создай переменную int pauseMs и используй её для обеих пауз.');return;}
-   if(workbenchMode==='transfer'){saveWorkshop();feedback('Перенос пройден: реальные переключения внешнего LED на D12 по 500 мс.','success');window.dispatchEvent(new CustomEvent('nexora:transfer-complete'));return;}
+   if(workbenchMode==='transfer'){saveWorkshop();feedback('Перенос пройден: реальные переключения внешнего LED на D12 по 500 мс.','success');window.dispatchEvent(new CustomEvent('nexora:transfer-complete',{detail:{intervalsMs:intervals.map(t=>Math.round(t*1000))}}));return;}
    complete();return;
  }
  if(mission===6||mission===7||mission===8){

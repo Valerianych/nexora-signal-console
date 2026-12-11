@@ -1,6 +1,6 @@
 import {createStudyTools} from './study-tools.js';
 import {threadLead,threadClues} from './case-reflections.js';
-import {readProgress, writeProgress, restoreGame, serializeGame, signalSnapshot, caseSnapshot, clearWorkshop, clearProgress} from './progress.js';
+import {readProgress, writeProgress, restoreGame, serializeGame, signalSnapshot, caseSnapshot, clearWorkshop, clearProgress, DEMO_MODE} from './progress.js';
 import {CASE_MISSIONS, extraCases} from './case-stories.js';
 import {modelMarkup, bindModel} from './case-models.js';
 import {loopTrace} from './case-two.js';
@@ -923,7 +923,7 @@ function enterRoom(room) {
 }
 
 function openWorkbench(index, options = {mode:'repair'}) {
-  if(index===0&&state.activeCase==='001'&&!state.completed.has(0)&&!electricitySchool.isComplete()){
+  if(!DEMO_MODE&&index===0&&state.activeCase==='001'&&!state.completed.has(0)&&!electricitySchool.isComplete()){
     state.view='story';saveGame();
     electricitySchool.open({onComplete:()=>openWorkbench(index,options)});
     return;
@@ -1128,6 +1128,22 @@ function handleAction(action) {
   if (action === 'workbench') openWorkbench(state.room === 'workshop' ? 0 : state.room === 'server' ? 1 : 2);
 }
 
+$('teacher-open').onclick=()=>$('teacher-modal').showModal();
+$('teacher-close').onclick=()=>$('teacher-modal').close();
+if(DEMO_MODE){
+  document.body.classList.add('quick-demo');
+  $('demo-banner').hidden=false;
+  $('demo-retry').onclick=()=>{
+    globalThis.__nexoraProgressReplacing=true;
+    clearProgress();
+    location.reload();
+  };
+  $('demo-report').onclick=()=>$('study-open').click();
+  $('return-quest').hidden=true;
+  $('demo-result').hidden=!state.caseOne.transferDone;
+  const lastResult=state.journal.find(x=>x.title==='Быстрый опыт: маяк работает');
+  if(lastResult)setText('demo-timing',lastResult.text);
+}
 $('start-game').onclick = () => { if (state.started) { document.body.classList.add('game-started'); renderRoom(); } else beginCase('001'); };
 
 document.querySelectorAll('.room').forEach((button) => button.addEventListener('click', () => enterRoom(button.dataset.room)));
@@ -1162,8 +1178,18 @@ window.addEventListener('nexora:mission-complete', (event) => {
     showMissionTransition(mission, event.detail.name);
   }
 });
-window.addEventListener('nexora:transfer-complete',()=>{
+window.addEventListener('nexora:transfer-complete',(event)=>{
   if(!state.started||state.activeCase!=='001'||state.view!=='workbench'||state.workbenchMode!=='transfer')return;
+  if(DEMO_MODE){
+    const intervals=event.detail?.intervalsMs??[];
+    if(!state.caseOne.transferDone)appendJournal('Быстрый опыт: маяк работает','Измеренные интервалы переключения: '+intervals.join(', ')+' мс.');
+    state.caseOne.transferDone=true;
+    setText('demo-timing',intervals.length?'Измеренные интервалы: '+intervals.join(' · ')+' мс.':'');
+    $('demo-result').hidden=false;
+    saveGame();
+    $('demo-result').scrollIntoView({block:'nearest'});
+    return;
+  }
   const already=state.caseOne.transferDone;state.caseOne.transferDone=true;state.view='story';state.room='workshop';
   window.nexoraWorkshop?.close?.();unlock('server');
   if(!already){addClue('маяк работает на D12',null,15);appendJournal('Проверка переноса','Реальная программа переключает внешний LED на D12 каждые 500 мс. Номер контакта в коде согласован с проводом.');}

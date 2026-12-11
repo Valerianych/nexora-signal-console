@@ -2,7 +2,33 @@ import {normalizeBlocks} from './program-blocks.js';
 import {normalizeCaseOne,normalizeSignalExercise} from './case-one.js';
 import {CASE_MISSIONS, caseIds, modelComplete} from './case-stories.js';
 // Shared by the story and workbench. Each writer preserves the other section.
-export const PROGRESS_KEY = 'nexora-progress-v1';
+export const DEMO_MODE = new URLSearchParams(globalThis.location?.search ?? '').get('demo') === 'signal';
+export const PROGRESS_KEY = DEMO_MODE ? 'nexora-demo-signal-v1' : 'nexora-progress-v1';
+
+// A practice fixture, not a completed student case. It never uses the study save.
+function demoFixture() {
+  return {
+    version:1,
+    game:{started:true,activeCase:'001',room:'workshop',unlocked:['briefing','workshop'],
+      introDone:true,completed:[],caseOne:{transferDone:false},view:'workbench',workbenchIndex:0,workbenchMode:'transfer'},
+    workshop:{activeIndex:0,mode:'transfer',drafts:{'0-transfer':{
+      code:`// Выход для светодиода
+int ledPin = 13;
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(ledPin, HIGH);
+  delay(500);
+  digitalWrite(ledPin, LOW);
+  delay(500);
+}`,wires:[{a:'uno:12',b:'led:A',color:'#e04f50'},{a:'led:C',b:'r:2',color:'#3985c9'},{a:'r:1',b:'uno:GND.2',color:'#2f3545'}]
+    }}},
+    study:{version:1,profile:{name:'Демонстрация',group:''},cases:{}}
+  };
+}
 const rooms = ['briefing', 'workshop', 'server', 'roof'];
 const skills = ['circuit', 'variables', 'types', 'conditions', 'loops', 'arrays', 'functions','independent','esp32','pwm','i2c','camera'];
 const cases = caseIds;
@@ -16,8 +42,8 @@ export function readProgress(storage) {
   try {
     storage ??= globalThis.localStorage;
     const data = JSON.parse(storage.getItem(PROGRESS_KEY));
-    return data?.version === 1 && typeof data === 'object' ? data : {};
-  } catch { return {}; }
+    return data?.version === 1 && typeof data === 'object' ? data : DEMO_MODE ? demoFixture() : {};
+  } catch { return DEMO_MODE ? demoFixture() : {}; }
 }
 
 export function writeProgress(section, value, storage) {

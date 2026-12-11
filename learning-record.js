@@ -1,8 +1,8 @@
 import {caseIds,CASE_MISSIONS} from './case-stories.js';
-import {restoreGame,PROGRESS_KEY} from './progress.js';
+import {restoreGame,PROGRESS_KEY,DEMO_MODE} from './progress.js';
 import {reflections,threadClues} from './case-reflections.js';
 
-export const BACKUP_KEY='nexora-progress-backup-v1';
+export const BACKUP_KEY=DEMO_MODE?'nexora-demo-signal-backup-v1':'nexora-progress-backup-v1';
 export const SAVE_LIMIT=2*1024*1024;
 export const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text=(value,max=1000)=>typeof value==='string'?value.slice(0,max):'';
@@ -79,6 +79,9 @@ const minutes=value=>value<60000?'менее 1 мин':Math.round(value/60000)+'
 export function reportHtml(progress,catalog,now=new Date()) {
   const e=escapeHtml,study=normalizeStudy(progress.study),game=progress.game||{},closed=Array.isArray(game.completedCases)?game.completedCases:[];
   const skills=Array.isArray(game.skills)?game.skills:[];
+  const demoText=DEMO_MODE
+    ? '<p class="meta"><b>Быстрый опыт, не полное прохождение.</b> '+(game.caseOne?.transferDone?'Сигнал на D12 восстановлен. '+e(game.journal?.find(x=>x.title==='Быстрый опыт: маяк работает')?.text||''):'Испытание пока не пройдено.')+'</p>'
+    : '';
   const rows=catalog.map(item=>{
     const r=study.cases[item.id],status=closed.includes(item.id)?'Закрыто':game.started&&game.activeCase===item.id?'В работе':'Не пройдено';
     return '<tr><td>'+e(item.id+' · '+item.title)+'</td><td>'+status+'</td><td>'+(r?minutes(r.activeMs):'—')+'</td><td>'+(r?r.runs:'—')+'</td><td>'+(r?r.checks:'—')+'</td><td>'+(r?r.hints:'—')+'</td><td>'+(r?.reflection.passed?'Пройдена ('+r.reflection.attempts+' попыт.)':'—')+'</td></tr>';
@@ -93,5 +96,5 @@ export function reportHtml(progress,catalog,now=new Date()) {
       programs.map(({label,draft})=>'<details open><summary>'+e(label)+'</summary><pre>'+e(draft.code)+'</pre><p>Соединений: '+(Array.isArray(draft.wires)?draft.wires.length:0)+'</p></details>').join('')+
       (closed.includes(item.id)?'<p class="clue"><b>Общая папка TEST-04:</b> '+e(threadClues[item.id])+'</p>':'')+'</section>';
   }).join('');
-  return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Нексора · учебный отчёт</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;font:16px/1.6 Arial,sans-serif;color:#203044}h1{font-size:32px}h2{font-size:21px;margin-top:30px}h3{font-size:16px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:9px;border:1px solid #cbd3df;text-align:left}th{background:#edf3e4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f3f6;padding:16px;font:12px/1.55 monospace}.meta,.clue{padding:16px;background:#f1f5ed}section{border-top:1px solid #cad4db;margin-top:25px}.note{color:#5e6b77;font-size:13px}@media print{body{margin:0;max-width:none}section{break-inside:avoid}pre{font-size:10px}table{font-size:10px}}</style></head><body><h1>Нексора · учебный отчёт</h1><div class="meta"><b>Студент:</b> '+e(study.profile.name||'Имя не указано')+'<br><b>Группа:</b> '+e(study.profile.group||'Не указана')+'<br><b>Сформирован:</b> '+e(date(now))+'<br><b>Дел закрыто:</b> '+closed.length+' / '+catalog.length+' · <b>Навыков:</b> '+skills.length+'</div><p class="note">Сводка отражает прохождение и черновики на момент выгрузки. Время — активная работа с игрой. Подсказки — открытия справочных подсказок. Для старых прохождений без истории показано «—». Самопроверка проверяет понимание на новых примерах; её результат указан отдельно от испытаний устройства.</p><table><thead><tr><th>Дело</th><th>Состояние</th><th>Время</th><th>Запуски</th><th>Проверки устройства</th><th>Подсказки</th><th>Самопроверка</th></tr></thead><tbody>'+rows+'</tbody></table>'+details+'</body></html>';
+  return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Нексора · учебный отчёт</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;font:16px/1.6 Arial,sans-serif;color:#203044}h1{font-size:32px}h2{font-size:21px;margin-top:30px}h3{font-size:16px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:9px;border:1px solid #cbd3df;text-align:left}th{background:#edf3e4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f3f6;padding:16px;font:12px/1.55 monospace}.meta,.clue{padding:16px;background:#f1f5ed}section{border-top:1px solid #cad4db;margin-top:25px}.note{color:#5e6b77;font-size:13px}@media print{body{margin:0;max-width:none}section{break-inside:avoid}pre{font-size:10px}table{font-size:10px}}</style></head><body><h1>Нексора · учебный отчёт</h1><div class="meta"><b>Студент:</b> '+e(study.profile.name||'Имя не указано')+'<br><b>Группа:</b> '+e(study.profile.group||'Не указана')+'<br><b>Сформирован:</b> '+e(date(now))+'<br><b>Дел закрыто:</b> '+closed.length+' / '+catalog.length+' · <b>Навыков:</b> '+skills.length+'</div>'+demoText+'<p class="note">Сводка отражает прохождение и черновики на момент выгрузки. Время — активная работа с игрой. Подсказки — открытия справочных подсказок. Для старых прохождений без истории показано «—». Самопроверка проверяет понимание на новых примерах; её результат указан отдельно от испытаний устройства.</p><table><thead><tr><th>Дело</th><th>Состояние</th><th>Время</th><th>Запуски</th><th>Проверки устройства</th><th>Подсказки</th><th>Самопроверка</th></tr></thead><tbody>'+rows+'</tbody></table>'+details+'</body></html>';
 }

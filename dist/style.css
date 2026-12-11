@@ -680,3 +680,92 @@ header,.code-panel{color:#22364b}
 .reflection-dialog{max-width:710px}.reflection-question{display:block;font:600 18px/1.5 system-ui,sans-serif;margin:20px 0 14px}.reflection-dialog #reflection-answer{max-width:240px}.reflection-reasons{border:0;padding:0;margin:22px 0}.reflection-reasons legend{font-size:15px;font-weight:700;margin-bottom:12px}.reflection-reasons label{display:flex;align-items:flex-start;gap:11px;padding:12px;margin:8px 0;border:1px solid #bdcbb1;border-radius:8px;font:14px/1.5 system-ui,sans-serif;cursor:pointer;background:#fff}.reflection-reasons input{margin-top:4px;accent-color:#577d2a;flex:0 0 auto}.reflection-reasons label:has(input:checked){border-color:#749c46;background:#edf6df}.learning-hint{padding:13px 0;margin:12px 0;font:13px/1.6 system-ui,sans-serif}.learning-hint p{font-size:13px}.reflection-feedback{font-size:14px;line-height:1.6;margin:16px 0;color:#3b6530}.reflection-note{margin:22px 0}.reflection-note small{font-size:11px;font-weight:400;color:#6b7b75}.reflection-note textarea{min-height:85px;resize:vertical}.reflection-dialog [hidden]{display:none}
 @media(max-width:1000px){.scene.intro-active .comic-intro-panel{grid-template-columns:1fr}.scene.intro-active .comic-intro-panel .comic-intro-image{height:230px!important}.scene.intro-active .comic-intro-caption{padding:18px}.header-actions{width:auto}.header-actions #save-status{display:none}}
 @media(max-width:760px){#site-header{padding:12px 14px;gap:10px}.header-actions{width:100%;margin:0;justify-content:flex-start;gap:6px}.header-actions button{font-size:11px;padding:8px 9px}.quest-map .skill-board{display:none}.scene .comic-intro{padding:64px 14px 20px}.scene .comic-intro-head h2{font-size:21px}.scene.intro-active .comic-intro-panel .comic-intro-image{height:185px!important}.scene.intro-active .comic-intro-caption h3{font-size:22px}.comic-intro-action:after{content:''}.story-action-bar{left:12px;right:12px;bottom:12px;max-width:none;padding:10px;gap:8px}.story-action-bar>span{display:none}.story-action-bar button{width:100%;max-width:none;font-size:12px}.study-dialog{padding:20px 16px;max-height:calc(100dvh - 24px)}.study-heading h2{font-size:24px}.study-profile{grid-template-columns:1fr;padding:15px;gap:12px}.study-actions>button{flex:1 1 190px;font-size:12px}.study-overview{gap:20px;flex-wrap:wrap}.study-overview>span{margin:0;max-width:none;width:100%}.study-table td:first-child{min-width:190px}.reflection-question{font-size:16px}.reflection-reasons label{font-size:13px}.study-dialog .study-lead{font-size:14px}}
+
+/* Station front panel. Only the opening changes; the comic and the workbench keep their own visual language. */
+body.quest-mode:not(.game-started) #site-header{background:#232623;border-color:#57594f;color:#f0e9d8;box-shadow:none}
+body.quest-mode:not(.game-started) #site-header :is(.brand,.brand-sub,#save-status){color:#e3ddcf}
+body.quest-mode:not(.game-started) #site-header .brand-icon{background:#e2bf7b;color:#22241e}
+body.quest-mode:not(.game-started) #site-header button{background:#31342f;border-color:#74766c;color:#f1ede4;box-shadow:none}
+body.quest-mode #start-screen{
+  min-height:calc(100svh - 76px);max-width:none;display:grid;grid-template-columns:minmax(0,1fr);
+  place-items:center;gap:0;padding:clamp(22px,6vw,80px);
+  background:radial-gradient(ellipse at 42% 0%,#33352e 0%,#181b1c 68%);color:#e9dfc9
+}
+body.game-started #start-screen{display:none}
+.device-face{
+  position:relative;width:min(100%,1120px);min-width:0;padding:clamp(14px,2.4vw,36px);
+  border:1px solid #77776b;border-radius:12px;
+  background:linear-gradient(160deg,#454740,#282b28 63%,#262925);
+  box-shadow:inset 0 1px 0 #858576,inset 0 -2px 0 #121411,0 20px 55px #0e1011a6
+}
+.device-face::before,.device-face::after{
+  position:absolute;top:14px;width:10px;height:10px;border-radius:50%;content:"";pointer-events:none;
+  background:linear-gradient(42deg,#aaa795 44%,#3a3b33 47% 54%,#aaa795 56%);box-shadow:0 1px 2px #121411
+}
+.device-face::before{left:13px}.device-face::after{right:13px}
+.device-nameplate{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin:0 15px 18px;font-size:clamp(12px,1.3vw,16px);font-weight:690;color:#ede4cf
+}
+.device-nameplate b{color:#d9bd86;margin-inline:4px}
+.device-nameplate span:last-child{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#d9ccae;white-space:nowrap}
+.device-grid{min-width:0;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(12px,1.5vw,22px)}
+.device-display,.device-picture{min-width:0;border:1px solid #6b695b;border-radius:8px;overflow:hidden;background:#20251e;box-shadow:inset 0 2px 7px #141712}
+.device-display{padding:clamp(13px,2.45vw,30px);display:flex;flex-direction:column;justify-content:center}
+.device-case{font-size:13px;color:#dbc99f}
+#start-screen h1{margin:12px 0 21px;font-size:clamp(26px,3.35vw,47px);font-weight:680;line-height:1.04;letter-spacing:-.04em;color:#f5ebcd}
+.device-leds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 17px;border-block:1px solid #77745d}
+.device-leds div{min-width:0;padding:11px 6px 11px 0}
+.device-leds div+div{padding-left:12px;border-left:1px solid #77745d}
+.device-leds dt{font-size:13px;color:#d6cab2}
+.device-leds dd{display:flex;align-items:center;gap:7px;margin:6px 0 0;font:700 15px ui-monospace,Consolas,monospace;color:#f2e5c4}
+.device-led{width:9px;height:9px;display:inline-block;border-radius:50%;flex:none}
+.device-led.power{background:#d6a64c;box-shadow:0 0 8px #d6a64c90}
+.device-led.fault{background:#f09064;box-shadow:0 0 8px #f0906485}
+.device-trace div{display:flex;justify-content:space-between;gap:7px;font:12px ui-monospace,Consolas,monospace;color:#e3d3a9}
+.device-trace svg{display:block;width:100%;height:43px;margin-top:8px;background:#1a1f19;border:1px solid #77745d}
+.trace-grid{fill:none;stroke:#9b997e;stroke-width:.7;opacity:.34}
+.trace-line{fill:none;stroke:#e9c574;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.device-picture{margin:0;display:flex;flex-direction:column;background:#222721}
+.device-picture img{display:block;width:100%;height:auto;min-height:0;flex:1;aspect-ratio:1.55;object-fit:cover;object-position:center}
+.device-picture figcaption{padding:12px 15px;border-top:1px solid #6b695b}
+.device-picture figcaption span{color:#dec993;font-size:12px}
+.device-picture blockquote{margin:4px 0 0;color:#e8e2d3;font-size:clamp(14px,1.42vw,18px);line-height:1.32}
+.device-controls{grid-column:1/-1;display:flex;align-items:stretch;flex-wrap:wrap;gap:9px}
+.device-controls :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:8px 14px;border:1px solid #a2a094;border-radius:5px;text-decoration:none;background:#373a35;color:#f3eee1;font-size:14px;font-weight:650;box-shadow:inset 0 1px 0 #61635a,0 3px 0 #151815}
+#start-screen #start-game{background:#e2bf7b;color:#22241e;border-color:#e2bf7b;box-shadow:inset 0 1px 0 #fbe0ad,0 3px 0 #171916;text-transform:none}
+.device-controls :is(button,a):hover{filter:brightness(1.13)}
+.device-controls :is(button,a):active{transform:translateY(2px);box-shadow:none}
+.teacher-demo-link,.demo-banner a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;text-decoration:none}
+.teacher-demo-link{padding:10px 15px;border:1px solid #8596a7;border-radius:8px;color:#eff7ff;background:#223246;font-weight:650}
+.entry-visual{margin:0;min-width:0;border:1px solid #58616a;background:#19242e}
+.entry-visual img{width:100%;height:auto;max-height:58svh;aspect-ratio:1.48;display:block;object-fit:cover;object-position:center}
+.entry-visual figcaption{padding:clamp(12px,2vw,24px);color:#e9e6de;border-top:1px solid #58616a}
+.entry-visual figcaption div{display:flex;justify-content:space-between;gap:10px;color:#d7c39f;font-size:13px}
+.entry-visual figcaption time{font-variant-numeric:tabular-nums}
+.entry-visual blockquote{margin:8px 0 0;font:400 clamp(17px,2vw,29px)/1.22 Georgia,serif}
+#start-screen :focus-visible,#teacher-modal :focus-visible,.demo-banner :focus-visible,.demo-result :focus-visible{outline:3px solid #a1dcef;outline-offset:3px}
+.teacher-steps,.demo-steps{padding-left:1.25rem;line-height:1.6}
+.teacher-steps li,.demo-steps li{margin:.5em 0}
+.demo-banner,.demo-result{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px clamp(10px,2vw,24px);background:#20374c;color:#f5fbff;border-bottom:1px solid #648397}
+.demo-banner[hidden],.demo-result[hidden]{display:none}
+.demo-banner div:first-child,.demo-result div{display:grid;gap:4px}
+.demo-banner div:last-child{display:flex;gap:10px;flex-wrap:wrap}
+.demo-banner span,.demo-result small{font-size:13px;color:#d7e5ed}
+.demo-banner a{color:#edf4fc;text-decoration:underline}
+.demo-banner button{background:#293e54;color:#fff;border-color:#86a1b3}
+.demo-result{background:#254436;border-color:#7bb99a}
+.demo-result p{margin:0}
+.quick-demo #site-header :is(#electricity-open,#case-archive,#progress-settings),.quick-demo #sim-main :is(#reset,#mission-select,.lesson-nav),.quick-demo #study-dialog :is([data-study-export],[data-study-import],[data-study-backup],.study-profile,.study-table-wrap,.study-thread,.study-overview){display:none}
+@media(max-width:760px){
+  body.quest-mode #start-screen{padding:21px 14px;min-height:0}
+  body.game-started #start-screen{display:none}
+  .device-face{padding:13px}
+  .device-nameplate{margin:0 17px 13px}
+  .device-grid{grid-template-columns:minmax(0,1fr)}
+  .device-controls{grid-row:2;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  .device-controls #start-game{grid-column:1/-1}
+  .device-controls :is(button,a){padding-inline:7px;font-size:13px;text-align:center}
+  .device-picture img{aspect-ratio:1.62}
+  .demo-banner,.demo-result{align-items:flex-start;flex-direction:column}
+}
