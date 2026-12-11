@@ -15,7 +15,13 @@ try{
   const school=page.locator('#electricity-school'),progress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('nexora-progress-v1')));
   const option=(name,value)=>school.locator(`[data-electric-option="${name}"][data-value="${value}"]`),run=()=>school.locator('[data-electric-run]').click(),next=()=>school.locator('[data-electric-next]').click();
   async function observed(name,value){await option(name,value).click();await run();}
-  async function explain(answer){await school.locator(`[data-electric-answer="${answer}"]`).click();assert.equal(await school.locator('[data-electric-next]').isDisabled(),false);}
+  const practice=()=>school.locator('[data-electric-practice]').click();
+  const part=(name)=>school.locator(`[data-electric-part="${name}"]`).click();
+  const check=async(expected)=>{
+    await run();
+    assert.equal(await school.locator('[data-electric-next]').isDisabled(),!expected);
+    assert.match(await school.locator('.electric-answer-feedback').innerText(),expected?/Схема работает/:/Пока не подходит/);
+  };
   async function contained(){
     const boxes=await school.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth,body:document.body.scrollWidth,viewport:innerWidth}));
     assert.ok(boxes.scroll<=boxes.client+1,JSON.stringify(boxes));assert.ok(boxes.body<=boxes.viewport+1,JSON.stringify(boxes));
@@ -38,24 +44,47 @@ try{
   await page.locator('[data-story-action]').filter({hasText:'Осмотреть деталь'}).click();
   await page.locator('[data-story-action]').filter({hasText:'Взять резистор'}).click();
   await page.locator('[data-story-action]').filter({hasText:'Разобраться вместе с Маей'}).click();
+  const initial=await progress();
+  const startUrl=page.url();
+  for(const fromStory of [true,false]){
+    const skipPage=await browser.newPage({viewport:{width:390,height:844}});
+    await skipPage.addInitScript(saved=>{if(!localStorage.getItem('nexora-progress-v1'))localStorage.setItem('nexora-progress-v1',JSON.stringify(saved));},initial);
+    await skipPage.goto(startUrl);
+    const skipSchool=skipPage.locator('#electricity-school');
+    if(!fromStory)await skipPage.locator('[data-story-action]').filter({hasText:'Разобраться вместе с Маей'}).click();
+    await skipPage.locator(fromStory?'[data-skip-electricity]':'[data-electric-skip]').click();
+    await skipPage.locator('body.workbench-open #code-editor .cm-content').waitFor();
+    assert.equal(await skipSchool.isVisible(),false);
+    const report=await skipPage.evaluate(()=>JSON.parse(localStorage.getItem('nexora-progress-v1')));
+    assert.equal(report.electricity.skipped,true);assert.ok(report.electricity.solved.every(v=>!v));
+    await skipPage.reload();await skipPage.locator('body.workbench-open #code-editor .cm-content').waitFor();
+    await skipPage.locator('#electricity-open').click();await skipSchool.locator('[data-electric-run]').waitFor();
+    assert.equal(await skipSchool.locator('[data-electric-skip]').count(),0);
+    await skipPage.close();
+  }
   await school.locator('[data-electric-run]').waitFor();assert.equal(await page.locator('body').evaluate(n=>n.classList.contains('workbench-open')),false);
-  assert.equal(await school.locator('[data-electric-answer="1"]').isDisabled(),true);
-  await observed('returnTo','open');await observed('returnTo','5v');
-  assert.equal(await school.locator('[data-electric-answer="1"]').isDisabled(),true);
-  await observed('returnTo','gnd');
-  await school.locator('[data-electric-answer="0"]').click();assert.equal(await school.locator('[data-electric-next]').isDisabled(),true);
-  assert.match(await school.locator('.electric-answer-feedback').innerText(),/Сравни результаты/);
-  await explain(1);await contained();await page.screenshot({path:`${out}/return-path.png`,fullPage:true});
+  assert.equal(await school.locator('[data-electric-skip]').isVisible(),true);
+  assert.equal(await school.locator('[data-electric-practice]').isDisabled(),true);
+  await run();await part('returnTo');await run();
+  assert.equal(await school.locator('[data-electric-practice]').isDisabled(),true);
+  await part('returnTo');await run();await practice();
+  await check(false);await part('returnTo');await check(true);
+  await contained();await page.screenshot({path:`${out}/return-path.png`,fullPage:true});
   const saved=(await progress()).electricity;assert.equal(saved.solved[0],true);assert.equal((await progress()).game.activeCase,'001');
   await page.reload();await page.locator('[data-story-action]').filter({hasText:'Разобраться вместе с Маей'}).click();
   assert.equal(await school.locator('[data-electric-next]').isDisabled(),false);assert.equal(await school.locator('.electric-evidence .observed').count(),3);
-  await next();await observed('forward',false);await observed('forward',true);await observed('placement','after');await explain(0);await next();
+  await next();await observed('forward',false);await observed('forward',true);await observed('placement','after');await practice();await part('forward');await check(false);await option('placement','after').click();await check(true);await next();
   await observed('resistance',0);assert.match(await school.locator('.electric-observation').innerText(),/повредить/);
   await observed('resistance',220);assert.match(await school.locator('.electric-circuit').getAttribute('class'),/is-on/);
-  await observed('resistance',1000);assert.match(await school.locator('.electric-circuit svg').textContent(),/3 мА/);await explain(2);await next();
+  await observed('resistance',1000);assert.match(await school.locator('.electric-circuit svg').textContent(),/3 мА/);
+  await practice();await option('resistance',100).click();await check(false);await option('resistance',220).click();await check(true);await next();
   await observed('source','5v');assert.equal(await school.locator('.electric-phases .lit').count(),2);
   await observed('source','d12');assert.equal(await school.locator('.electric-phases .lit').count(),0);
-  await observed('source','d13');assert.equal(await school.locator('.electric-phases .lit').count(),1);await explain(1);
+  await observed('source','d13');assert.equal(await school.locator('.electric-phases .lit').count(),1);
+  await practice();await part('source');await check(false);
+  await page.reload();await page.locator('[data-story-action]').filter({hasText:'Разобраться вместе с Маей'}).click();
+  assert.match(await school.locator('.electric-mission').innerText(),/свободен только D12/);
+  await option('programPin',12).click();await check(true);
   await page.screenshot({path:`${out}/power-and-signal.png`,fullPage:true});
   await page.setViewportSize({width:390,height:844});await contained();await page.screenshot({path:`${out}/mobile.png`,fullPage:true});
   assert.ok(await school.locator('[data-electric-close]').isVisible());
@@ -146,5 +175,5 @@ try{
   await page.keyboard.press('j');assert.equal(await page.locator('#case-drawer').isVisible(),false);
   await page.keyboard.press('Escape');assert.equal(await school.getAttribute('open'),null);
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
-  console.log('PASS complete case 001: evidence diagnosis, electricity lessons, executable line exercise (wrong/right), D12 transfer (wire-only rejected), isolated/reloaded drafts, rhythm/button continuity, case 002 unlock, replay/full reset, mobile, contrast and reduced motion.');
+  console.log('PASS complete case 001: evidence diagnosis, circuit interactions, four measured repairs, both skips, executable line exercise (wrong/right), D12 transfer (wire-only rejected), isolated/reloaded drafts, rhythm/button continuity, case 002 unlock, replay/full reset, mobile, contrast and reduced motion.');
 } finally {await browser?.close();server.kill();}

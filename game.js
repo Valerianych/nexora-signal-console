@@ -5,7 +5,7 @@ import {CASE_MISSIONS, extraCases} from './case-stories.js';
 import {modelMarkup, bindModel} from './case-models.js';
 import {loopTrace} from './case-two.js';
 import {createImageCache, createSceneGate, artSource} from './story-media.js';
-import {createElectricitySchool} from './electricity-school.js';
+import {createElectricitySchool} from './electricity-school.js?v=2';
 import {diagnosticChecks,normalizeCaseOne,diagnosisComplete} from './case-one.js';
 const $ = (id) => document.getElementById(id);
 const electricitySchool = createElectricitySchool({saved:readProgress().electricity,onChange:value=>writeProgress('electricity',value)});
@@ -736,8 +736,8 @@ function renderWorkshop() {
     return;
   }
   if (state.tookResistor) {
-    const needsLesson=!electricitySchool.isComplete();
-    renderStoryBeat({ room: 'workshop', location: 'МАСТЕРСКАЯ · 08:55', status: 'ДЕТАЛЬ В ИНВЕНТАРЕ', frame: 'taken', kicker: 'ЭПИЗОД 01 / СБОРКА', title: needsLesson?'Почему маяк не светится?':'Деталь у тебя. Можно собирать.', text: needsLesson?'Резистор 220 Ом получен. Перед ремонтом проверь четыре гипотезы: куда идёт ток, как включить LED, зачем сопротивление и какой контакт слушает программу.':'Теперь восстанови замкнутый путь тока и выбери соединения сама. Программа уже готова: нужно вернуть ей работающий светодиод.', actionLabel: needsLesson?'Разобраться вместе с Маей →':'Открыть верстак →', action: () => openWorkbench(0), voice: needsLesson?'«Готовый список проводов легко повторить. Но я хочу, чтобы ты могла объяснить каждое соединение. Здесь можно ошибаться и проверять свои идеи».':'«Резистор можно поставить и перед LED, и после него. Важно, чтобы ток проходил через оба компонента».' });
+    const needsLesson=!electricitySchool.canContinue();
+    renderStoryBeat({ room: 'workshop', location: 'МАСТЕРСКАЯ · 08:55', status: 'ДЕТАЛЬ В ИНВЕНТАРЕ', frame: 'taken', kicker: 'ЭПИЗОД 01 / СБОРКА', title: needsLesson?'Почему маяк не светится?':'Деталь у тебя. Можно собирать.', text: needsLesson?'Питание есть, но оборван обратный путь через внешний LED. Резистор 220 Ом у тебя. Хочешь проверить схему вместе с Маей или сразу перейти к сборке?':'Теперь восстанови замкнутый путь тока и выбери соединения сама. Программа уже готова: нужно вернуть ей работающий светодиод.', actionLabel: needsLesson?'Разобраться вместе с Маей →':'Открыть верстак →', action: () => openWorkbench(0), extra: needsLesson?'<button type="button" class="story-skip-lesson" data-skip-electricity>Пропустить урок → на верстак</button>':'', onReady:()=>comicIntro.querySelector('[data-skip-electricity]')?.addEventListener('click',()=>{electricitySchool.skip();openWorkbench(0);}), voice: needsLesson?'«Готовый список проводов легко повторить. Но я хочу, чтобы ты могла объяснить каждое соединение. Здесь можно ошибаться и проверять свои идеи».':'«Резистор можно поставить и перед LED, и после него. Важно, чтобы ток проходил через оба компонента».' });
   } else if (state.inspectedResistor) {
     renderStoryBeat({ room: 'workshop', location: 'МАСТЕРСКАЯ · 08:53', status: 'РЕЗИСТОР НАЙДЕН', frame: 'resistor', kicker: 'ЭПИЗОД 01 / ДЕТАЛЬ', title: 'Маленькая деталь с важной задачей.', text: 'Под журналом лежит резистор 220 Ом. Он ограничивает ток и защищает светодиод от перегрузки.', actionLabel: 'Взять резистор →', action: takeResistor, voice: '«Резистор — не украшение. В цепи он должен стоять последовательно со светодиодом».' });
   } else {
@@ -923,7 +923,7 @@ function enterRoom(room) {
 }
 
 function openWorkbench(index, options = {mode:'repair'}) {
-  if(!DEMO_MODE&&index===0&&state.activeCase==='001'&&!state.completed.has(0)&&!electricitySchool.isComplete()){
+  if(!DEMO_MODE&&index===0&&state.activeCase==='001'&&!state.completed.has(0)&&!electricitySchool.canContinue()){
     state.view='story';saveGame();
     electricitySchool.open({onComplete:()=>openWorkbench(index,options)});
     return;

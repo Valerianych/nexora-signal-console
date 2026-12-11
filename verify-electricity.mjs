@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {electricityExperiments,normalizeElectricity,observeElectricity,hasElectricityEvidence} from './electricity-model.js';
+import {electricityExperiments,normalizeElectricity,observeElectricity,hasElectricityEvidence,electricityChecks,passesElectricityCheck} from './electricity-model.js';
 import {inspectCircuit} from './engine.js';
 import {readProgress,writeProgress} from './progress.js';
 
@@ -20,6 +20,17 @@ const fixed=observeElectricity(3,{source:'5v'}),signal=observeElectricity(3,{sou
 assert.equal(fixed.onHigh,true);assert.equal(fixed.onLow,true);
 assert.equal(signal.onHigh,true);assert.equal(signal.onLow,false);
 assert.equal(other.onHigh,false);assert.equal(other.voltage,null);
+
+// A lesson attempt never succeeds with the default fault, and moving only
+// the wire or only the pin number does not solve the D12 transfer.
+for(let page=0;page<4;page++)assert.equal(passesElectricityCheck(page,observeElectricity(page,electricityChecks[page].initial)),false);
+const fixes=[{returnTo:'gnd'},{forward:true,placement:'after'},{resistance:220},{source:'d12',programPin:12}];
+for(let page=0;page<4;page++)assert.equal(passesElectricityCheck(page,observeElectricity(page,fixes[page])),true);
+for(const attempt of [{source:'d12',programPin:13},{source:'5v',programPin:12},{source:'d13',programPin:13}]){
+  assert.equal(passesElectricityCheck(3,observeElectricity(3,attempt)),false);
+}
+assert.equal(normalizeElectricity({skipped:true}).skipped,true);
+assert.deepEqual(normalizeElectricity({skipped:true}).solved,[false,false,false,false]);
 
 const evidence=electricityExperiments.map(item=>[...item.required]);
 assert.equal(hasElectricityEvidence(0,['gnd']),false);
