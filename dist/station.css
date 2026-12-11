@@ -1,0 +1,154 @@
+/* СТ-01: metal housing, amber controls, paper records. Keep artwork and wire colours intact. */
+body.quest-mode{
+  --station-case:#232623;--station-panel:#30332d;--station-recess:#20241f;
+  --station-line:#6b6d5f;--station-ink:#f2ecdc;--station-muted:#c6bfad;
+  --station-gold:#e2bf7b;--station-paper:#f2ead8;--station-paper-ink:#312d24;
+  --station-paper-muted:#584f41;--accent:var(--station-gold);--line:var(--station-line);
+  --station-bg:radial-gradient(ellipse at 42% 0%,#383a31,#1b1e1b 74%);
+  --station-metal:linear-gradient(153deg,#41443a,#292c27 68%);
+  --station-frame:inset 0 1px 0 #ffffff17,0 6px 16px #0f110e55;
+  --station-mono:ui-monospace,Consolas,monospace;
+  background:#1b1e1b;color:var(--station-ink)
+}
+body.quest-mode #site-header{background:var(--station-case);border-color:#57594f;color:var(--station-ink);box-shadow:none}
+body.quest-mode #site-header :is(.brand,.brand-sub,#save-status){color:#e3ddcf}
+body.quest-mode #site-header #save-status.save-error{color:#ffb6a3}
+body.quest-mode #site-header .brand-icon{background:var(--station-gold);color:#22241e;border-radius:5px}
+body.quest-mode #site-header button{background:#31342f;border-color:#74766c;color:#f1ede4;border-radius:5px;box-shadow:none}
+body.quest-mode #site-header button:hover{background:#45483e;border-color:var(--station-gold)}
+body.quest-mode :is(button,a,summary,input,textarea,select):focus-visible{outline:2px solid #87d7ea;outline-offset:3px}
+#game-shell{background:var(--station-bg);color:var(--station-ink)}
+.game-topbar{padding:0 0 14px;border-bottom:1px solid var(--station-line)}
+.game-topbar h1{color:var(--station-ink)}
+#case-topbar-label,.map-heading,.scene-header,.inventory-head,.skill-board-head{font-family:var(--station-mono);color:var(--station-muted)}
+.stat{padding:7px 10px 6px;border:1px solid var(--station-line);background:var(--station-recess);border-radius:4px}
+.stat b{color:var(--station-gold)}.stat small{color:var(--station-muted)}
+.game-stats button,.sim-backbar button,.dialogue-actions button,#esp-workbench .esp-backbar button{
+  background:#383c33;color:var(--station-ink);border:1px solid #77796b;border-radius:5px;box-shadow:0 2px 0 #171a16
+}
+.game-stats button:hover,.sim-backbar button:hover,.dialogue-actions button:hover,#esp-workbench .esp-backbar button:hover{background:#4b4d40;border-color:var(--station-gold);color:var(--station-ink)}
+.game-stats button span{border-color:var(--station-line);color:var(--station-muted)}
+.quest-map,.scene,.scene.intro-active,.scene.story-active{
+  background:var(--station-metal);border:1px solid var(--station-line);border-radius:8px;
+  box-shadow:var(--station-frame);color:var(--station-ink)
+}
+.scene:is(.intro-active,.story-active):before{background:var(--station-metal)}
+.scene:is(.intro-active,.story-active) .scene-backdrop{display:none}
+.scene-header{padding-bottom:10px;border-bottom:1px solid #aeb19b44}
+.scene-status{color:var(--station-gold)}
+.map-heading small,.inventory .empty-inventory,.player-card small,.room small,.skill-row,.skill-row small,.skill-row i{color:var(--station-muted)}
+.map-line{border-color:#817c69}.inventory,.skill-board,.player-card,.inventory-item,.skill-row{border-color:#555847}
+.quest-map .room{border:1px solid transparent;color:var(--station-ink);border-radius:5px}
+.quest-map .room:not(:disabled):hover,.quest-map .room.active{background:#3a3b2e;border-color:#8f7951}
+.quest-map .room i{background:var(--station-recess);border-color:#808172;color:var(--station-muted);border-radius:4px}
+.quest-map .room:is(.active,.available) i,.quest-map .room.active em,.inventory-head small,.inventory-item i,.skill-board-head small{color:var(--station-gold);border-color:#ab9464}
+.quest-map .room.complete i,.skill-row.is-complete i,.object-icon,.player-avatar,.speaker-avatar,.comic-intro-number,.mission-transition-stamp{background:var(--station-gold);border-color:var(--station-gold);color:#28251e}
+.online-dot{background:var(--station-gold);box-shadow:0 0 0 4px #e2bf7b26}
+.comic-intro-head{border-color:#aeb19b44}
+.comic-intro-head h2{color:var(--station-ink)}
+.comic-intro-kicker,.scene-art-caption,.scene-kicker{color:var(--station-gold)}
+.comic-intro-count{color:var(--station-muted)}
+.scene .comic-intro-panel,.scene .comic-intro-panel:nth-child(even),.mission-transition-card{
+  background:var(--station-paper);color:var(--station-paper-ink);border:1px solid #8a806b;
+  border-radius:5px;box-shadow:0 4px 0 #1a1b1699;transform:none
+}
+.scene .comic-intro-image{background:#21251f;border-color:#6b6454}
+.comic-intro-caption h3,.mission-transition-copy h2{color:var(--station-paper-ink)}
+.comic-intro-caption > p,.mission-transition-copy p{color:var(--station-paper-muted)}
+.comic-intro-caption>.comic-intro-panel-kicker{color:#745624}
+.comic-voice,.mission-transition-copy blockquote{background:#e5dac0;color:#50422f;border-left-color:#9c7941}
+.mission-transition-name,.mission-transition-hint{color:#685c49}
+.dialogue,.story-action-bar,.mission-toast,.case-reveal-note{background:#252922f5;color:var(--station-ink);border-color:#777568;border-radius:6px}
+.dialogue :is(.speaker-line span,.dialogue-body p),.story-action-bar > span{color:var(--station-muted)}
+.scene-object button,.mission-toast button,.comic-intro-action,.mission-transition-action,.story-action-bar .accent{
+  background:var(--station-gold);color:#2c2417;border-color:#9c7948;border-radius:5px;box-shadow:0 2px 0 #8e6d3e
+}
+:is(.scene-object button,.mission-toast button,.comic-intro-action,.mission-transition-action,.story-action-bar .accent):hover:not(:disabled){background:#f4d396;color:#2c2417}
+.case-drawer,.archive-modal,.study-dialog,#modal{
+  background:var(--station-paper);color:var(--station-paper-ink);border:1px solid #82755d;border-radius:7px
+}
+.case-drawer h2,.archive-modal h2,.study-heading h2{color:var(--station-paper-ink)}
+.case-drawer>p,.archive-lead,.study-dialog .study-lead,.study-dialog .study-note{color:var(--station-paper-muted)}
+.case-drawer .eyebrow,.archive-modal .eyebrow,.study-heading .eyebrow,.case-entry b{color:#745624}
+.case-drawer .case-entry,#report-modal #report-entries .case-entry{border-color:#b4a58b}
+.case-card,.case-card:nth-child(even){background:#e8ddc6;border-color:#baac91;border-radius:5px;transform:none}
+.case-card h3{color:var(--station-paper-ink)}.case-card p{color:var(--station-paper-muted)}
+.study-profile,.study-table th{background:#e8ddc6}.study-overview,.study-table td{border-color:#bcb099}
+.case-reveal,.mission-transition{background:#141712e6}
+.case-reveal-copy h2{color:var(--station-ink)}.case-reveal-copy>p{color:var(--station-muted)}
+
+#sim-main,#esp-workbench{background:var(--station-bg);color:var(--station-ink)}
+#sim-main .sim-backbar{background:var(--station-case);border-bottom:1px solid var(--station-line);color:var(--station-ink)}
+.sim-backbar small{color:var(--station-muted)}.sim-backbar .sim-badge{color:var(--station-gold)}
+#sim-main>.lesson,#sim-main>.workspace,#sim-main>.code-panel{
+  background:var(--station-metal);color:var(--station-ink);border:1px solid #585a4e;
+  box-shadow:inset 0 1px 0 #ffffff10;min-width:0
+}
+#sim-main .lesson :is(.intro,article p,article .tip,.goal span),#sim-main .code-panel :is(.code-intro,.code-head span,.runtime,.console-title,.code-hints-label),#sim-main .workspace :is(.wire-label,#wire-count,#connect-help){
+  color:var(--station-muted)
+}
+#sim-main :is(.lesson,.workspace) .eyebrow{color:var(--station-gold)}
+#sim-main .lesson article code{background:var(--station-recess);color:#f6dfa6}
+#sim-main .lesson .goal{border-color:var(--station-line)}
+#sim-main .lesson .goal button{border-color:#a58a56}
+#sim-main .board{
+  background-color:#f0eadb;background-image:radial-gradient(#a49a85 1px,transparent 1px);
+  border-color:#988973;border-radius:6px
+}
+#sim-main .board-hint{color:#51483a}
+#sim-main .toolbar .chip,#sim-main .workspace #wire-list li{background:#e7dec9;color:#3b3326;border-color:#ab9e85}
+#sim-main #colors button{border-color:#ddd0ad}
+#sim-main #colors button.selected{outline-color:var(--station-gold)}
+#sim-main :is(.workspace-head button,.toolbar>button,.code-toolbar button,.run-row button:not(.accent),.lesson-nav button:not(.accent)){
+  background:#e9dfc8;color:#383024;border-color:#a99b80;border-radius:5px
+}
+#sim-main :is(.workspace-head button,.toolbar>button,.code-toolbar button,.run-row button:not(.accent),.lesson-nav button:not(.accent)):hover:not(:disabled){background:#f5ebd6;border-color:var(--station-gold)}
+#sim-main :is(.run-row,.lesson-nav) .accent,#esp-workbench button.accent{background:var(--station-gold);border-color:#b99a62;color:#2c2417;border-radius:5px}
+#sim-main :is(.run-row,.lesson-nav) .accent:hover:not(:disabled),#esp-workbench button.accent:hover:not(:disabled){background:#f4d396}
+#sim-main .code-editor{border:1px solid #8c8069;border-radius:5px}
+#sim-main .code-panel :is(pre,details code):not(.cm-content *){background:var(--station-recess);color:#e2d9bf;border-radius:4px}
+#sim-main .workspace .led-readout.lit{color:#d8f091}
+.demo-banner{background:#33372b;color:var(--station-ink);border-color:var(--station-line)}
+.demo-banner :is(span,a),.demo-result small{color:var(--station-muted)}
+.demo-banner button{background:#494939;color:var(--station-ink);border-color:#989071}
+.demo-result{background:#334831;color:var(--station-ink);border-color:#8ca47a}
+
+#esp-workbench :is(.esp-task,.esp-circuit,.esp-code-panel,.esp-learning){
+  background:var(--station-metal);border:1px solid var(--station-line);border-radius:7px;color:var(--station-ink);box-shadow:var(--station-frame)
+}
+#esp-workbench :is(.esp-task h1,.esp-code-head h2,.esp-circuit h2){color:var(--station-ink)}
+#esp-workbench :is(.esp-task p,.esp-task li,.esp-backbar small,.esp-code-panel p,.esp-pin-help,.esp-model-label){color:var(--station-muted)}
+#esp-workbench .esp-task .eyebrow{color:var(--station-gold)}
+#esp-workbench :is(.esp-reference,.esp-inputs,.esp-telemetry,.esp-wiring-lesson,.esp-lesson-exercise){background:var(--station-recess);border-color:var(--station-line)}
+#esp-workbench :is(.esp-reference dd,.esp-lesson-body p,.esp-wiring-lesson p){color:var(--station-muted)}
+#esp-workbench :is(.esp-reference dt,.esp-telemetry>span:last-child){color:var(--station-gold)}
+#esp-workbench #esp-board{background:#1d211c;border-color:#827b65;border-radius:6px}
+#esp-workbench #esp-stage{background-image:radial-gradient(#847e6f99 .9px,transparent .9px)}
+#esp-workbench button:not(.esp-pin,.esp-color,.esp-part-handle,.esp-button-press,.accent):not(:disabled){background:#393d34;color:var(--station-ink);border-color:#7b7c69}
+#esp-workbench button:not(.esp-pin,.esp-color,.esp-part-handle,.esp-button-press,.accent):hover:not(:disabled){background:#4b4d40;border-color:var(--station-gold)}
+#esp-workbench :is(.builder-tabs button[aria-pressed=true],.esp-lesson-nav button[aria-current=step]):not(:disabled){color:#2c2417;background:var(--station-gold);border-color:var(--station-gold)}
+.electricity-school{background:var(--station-case);border-color:var(--station-line);color:var(--station-ink)}
+.electricity-school :is(.electric-nav button,.electric-lab,.electric-investigation,.electric-circuit,.electric-assumptions){background:var(--station-panel);border-color:var(--station-line)}
+.electricity-school :is(.electric-eyebrow,.electric-nav button[aria-current=step] span){color:var(--station-gold)}
+.electricity-school :is(.electric-run,.electric-next):not(:disabled){background:var(--station-gold);border-color:#b99a62;color:#2c2417}
+@media(min-width:761px) and (max-width:820px){
+  .game-layout{grid-template-columns:190px minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .game-topbar{padding-inline:1px}
+  .game-stats{gap:7px;flex-wrap:wrap}
+  .stat{min-width:0}
+  .quest-map .room{padding:8px 4px;grid-template-columns:26px minmax(0,1fr)}
+  .quest-map .room:focus-visible{outline-offset:0}
+  #sim-main>.lesson,#sim-main>.workspace,#sim-main>.code-panel{border-inline:0}
+}
+.archive-modal > button,.case-drawer > button{color:#44382a}
+.case-card-image > span{background:var(--station-gold);color:#2c2417;border-radius:4px}
+.case-card-status,.case-card-lock,.case-card-meta span{color:#625747;border-color:#ac9b7f}
+.case-card-action,.case-reveal-primary{box-shadow:0 2px 0 #8e6d3e}
+.case-paper{background:var(--station-paper);border-color:#a39476}
+.case-reveal-stage{background:var(--station-metal);border-color:var(--station-line)}
+.case-reveal-copy .eyebrow,.mission-toast b{color:var(--station-gold)}
+.case-reveal-note :is(b,span),.mission-toast span{color:var(--station-muted)}
+#sim-main .code-toolbar button:disabled{background:#dcd4c2;color:#524b40;border-color:#aaa08d}
+#esp-workbench button.esp-learning-toggle:not(:disabled){background:transparent;color:var(--station-gold);border-color:transparent}
